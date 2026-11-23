@@ -35,7 +35,7 @@ spec:
           ports:
             main:
               enabled: true
-              port: 3000
+              port: 3773
               protocol: http
           type: ExternalIP
       ingress:
