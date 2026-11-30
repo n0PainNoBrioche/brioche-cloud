@@ -24,6 +24,9 @@ spec:
       namespace: metube
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
+      namespace: n8n
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
       namespace: romm
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
