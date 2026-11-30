@@ -1,0 +1,26 @@
+# Talos 1.14's KubeletConfig document does not support extraMounts, which this
+# cluster still requires for /var/lib/longhorn (see 31-storage.yaml).
+# Drop the generated KubeletConfig and keep machine.kubelet until Longhorn data
+# is migrated to a UserVolumeConfig (/var/mnt/longhorn).
+apiVersion: v1alpha1
+kind: KubeletConfig
+$patch: delete
+---
+machine:
+  kubelet:
+    # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+    image: ghcr.io/siderolabs/kubelet:v1.36.5
+    defaultRuntimeSeccompProfileEnabled: true
+    disableManifestsDirectory: true
+    extraArgs:
+      rotate-server-certificates: "true"
+    extraConfig:
+      # Was max-pods "300" (kubelet-maxpods.yaml) over ClusterTool's 250.
+      maxPods: 300
+      shutdownGracePeriod: 15s
+      shutdownGracePeriodCriticalPods: 10s
+      # Image garbage collection (former gc-500g.yaml, tuned for the 500 GB disk shared with Longhorn).
+      imageGCHighThresholdPercent: 75
+      imageGCLowThresholdPercent: 65
+      imageMinimumGCAge: "30m"
+      imageMaximumGCAge: "168h"

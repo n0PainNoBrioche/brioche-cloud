@@ -1,0 +1,6 @@
+# Allow scheduling workloads on control-plane nodes (single-node cluster).
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete

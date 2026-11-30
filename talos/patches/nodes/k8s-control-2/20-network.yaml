@@ -1,0 +1,8 @@
+apiVersion: v1alpha1
+kind: LinkConfig
+name: ens18
+up: true
+addresses:
+  - address: ${MASTER1IP_CIDR}
+routes:
+  - gateway: ${GATEWAY}

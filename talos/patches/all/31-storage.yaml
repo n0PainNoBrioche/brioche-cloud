@@ -1,0 +1,20 @@
+# Keep Longhorn and OpenEBS data where it is today (/var/lib/longhorn, /var/openebs/local).
+# ClusterTool 5 would replace these mounts with UserVolumeConfig (new paths, data NOT moved):
+# do not switch to it without migrating the volumes first.
+machine:
+  kubelet:
+    extraMounts:
+      - destination: /var/openebs/local
+        type: bind
+        source: /var/openebs/local
+        options:
+          - bind
+          - rshared
+          - rw
+      - destination: /var/lib/longhorn
+        type: bind
+        source: /var/lib/longhorn
+        options:
+          - bind
+          - rshared
+          - rw

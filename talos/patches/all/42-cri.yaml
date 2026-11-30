@@ -1,0 +1,11 @@
+# Former /etc/cri/conf.d/20-customization.part, with the containerd 2 plugin names
+# (the old io.containerd.grpc.v1.cri sections are not read by containerd 2).
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: containerd
+content: |
+  [plugins."io.containerd.cri.v1.images"]
+    discard_unpacked_layers = true
+  [plugins."io.containerd.cri.v1.runtime"]
+    enable_unprivileged_ports = true
+    enable_unprivileged_icmp = true

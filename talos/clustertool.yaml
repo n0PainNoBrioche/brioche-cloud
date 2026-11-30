@@ -1,0 +1,33 @@
+# ClusterTool configuration.
+# Talos settings belong in the patches directory next to this file.
+apiVersion: clustertool/v1
+kind: ClusterConfig
+
+clusterName: main
+
+# renovate: datasource=github-releases depName=siderolabs/talos
+talosVersion: v1.14.7
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+kubernetesVersion: v1.36.5
+
+nodes:
+  - name: k8s-control-2
+    role: control-plane
+    address: ${MASTER1IP}
+
+bootstrap:
+  crd:
+    - envoy-gateway
+  steps:
+    - manifest: kubernetes/config/cluster-secrets.sops.yaml
+    - chart: cert-manager
+    - chart: clusterissuer
+      wait: false
+    - chart: metallb
+    - chart: metallb-config
+    - chart: snapshot-controller
+    - chart: longhorn
+    - manifest: kubernetes/apps/system/longhorn/app/volumeSnapshotClass.yaml
+    - chart: volsync
+    - chart: cloudnative-pg
+    - chart: plugin-barman-cloud

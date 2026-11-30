@@ -1,0 +1,13 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: archi
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: kubernetes/apps/external/archi/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: cluster
+

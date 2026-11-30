@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository manages a self-hosted Talos Linux Kubernetes cluster provisioned with TrueForge ForgeTool and reconciled by Flux GitOps (`clusters/main/talos/`, `clusters/main/kubernetes/`, `repositories/`).
+This repository manages a self-hosted Talos Linux Kubernetes cluster provisioned with TrueForge ClusterTool 5 and reconciled by Flux GitOps (`talos/`, `kubernetes/apps/`, `kubernetes/repositories/`, `kubernetes/config/`).
 
 Make infrastructure and application changes through this repository. Avoid direct changes to the live cluster unless explicitly requested.
 
@@ -24,8 +24,8 @@ Make infrastructure and application changes through this repository. Avoid direc
 ## Sensitive data and cluster safety
 
 - Never expose, print, commit, or copy credentials, tokens, passwords, keys, kubeconfigs, or decrypted SOPS data.
-- Treat values injected through Flux substitution (`postBuild.substituteFrom` in `clusters/main/kubernetes/flux-entry.yaml` and `repositories/flux-entry.yaml`) as sensitive.
-- Do not decrypt or edit encrypted secrets (see `.sops.yaml`: `*.secret.yaml`, `values.yaml`, `clusterenv.yaml`, `talsecret.yaml`) unless explicitly requested; leave the ForgeTool-managed block in `.sops.yaml` untouched.
+- Treat values injected through Flux substitution (`postBuild.substituteFrom` in `kubernetes/apps/flux-entry.yaml` and `kubernetes/repositories/flux-entry.yaml`) as sensitive.
+- Do not decrypt or edit encrypted secrets (see `.sops.yaml`: `*.secret.yaml`, `*.sops.yaml`, `cluster-secrets.sops.yaml`, `talos/secrets.sops.yaml`, `clusterenv.yaml`) unless explicitly requested.
 - Do not apply, delete, reconcile, or otherwise mutate live cluster resources unless explicitly requested.
 
 ## Validation

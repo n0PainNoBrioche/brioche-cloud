@@ -1,0 +1,16 @@
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  # Image Factory schematic of this node (the node-level customization of the former talconfig.yaml).
+  # It has NO extraKernelArgs: the interface is ens18, so net.ifnames=0 must NOT be added here.
+  #   systemExtensions:
+  #     - siderolabs/util-linux-tools
+  #     - siderolabs/iscsi-tools
+  #     - siderolabs/qemu-guest-agent
+  #     - siderolabs/nonfree-kmod-nvidia-lts
+  #     - siderolabs/nvidia-container-toolkit-lts
+  # Verify against the running node before applying: talosctl get extensions
+  image: factory.talos.dev/metal-installer/b698964615b565a601ae88c32398aeebfe2b8b06510c3f497ca75623019f9575:${TALOS_VERSION}
+provisioning:
+  diskSelector:
+    match: disk.dev_path == '/dev/sda'
