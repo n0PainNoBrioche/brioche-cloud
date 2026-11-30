@@ -36,10 +36,6 @@ spec:
         env-secrets:
           data:
             IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET}
-      dependencies:
-        postgresql:
-          operator:
-            pgVersion: 16
       workload:
         main:
           podSpec:

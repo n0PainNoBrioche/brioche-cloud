@@ -83,7 +83,6 @@ spec:
     dependencies:
       postgresql:
         operator:
-          pgVersion: 16
           cluster:
             singleNode: true
             instances: 1
