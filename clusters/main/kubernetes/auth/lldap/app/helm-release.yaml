@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: lldap
-      version: 10.1.4
+      version: 11.0.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -53,6 +53,11 @@ spec:
               paths:
                 - path: /
                   pathType: Prefix
+    secret:
+      env-secrets:
+        data:
+          LLDAP_LDAP_USER_PASS: ${LLDAP_PASSWORD}
+          LLDAP_SMTP_OPTIONS__PASSWORD: ${SMTP_PASSWORD}
     workload:
       main:
         podSpec:
@@ -63,9 +68,7 @@ spec:
                 LLDAP_LDAP_BASE_DN: dc=${DN},dc=${DC}
                 LLDAP_LDAP_USER_DN: admin
                 LLDAP_LDAP_USER_EMAIL: ${SMTP_USER}
-                LLDAP_LDAP_USER_PASS: ${LLDAP_PASSWORD}
                 LLDAP_SMTP_OPTIONS__FROM: LLDAP Admin <lldap@${DOMAIN_0}>
-                LLDAP_SMTP_OPTIONS__PASSWORD: ${SMTP_PASSWORD}
                 LLDAP_SMTP_OPTIONS__PORT: ${SMTP_PORT}
                 LLDAP_SMTP_OPTIONS__REPLY_TO: Do not reply <lldap@${DOMAIN_0}>
                 LLDAP_SMTP_OPTIONS__SERVER: ${SMTP_HOST}
@@ -73,21 +76,23 @@ spec:
                 LLDAP_SMTP_OPTIONS__USER: ${SMTP_USER}
                 LLDAP_VERBOSE: false
                 LLDAP_key_file: /data/private_key
-    cnpg:
-      main:
-        cluster:
-          singleNode: true
-          instances: 1
-        backups:
-          enabled: true
-          credentials: minio
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 5 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
+    dependencies:
+      postgresql:
+        operator:
+          pgVersion: 16
+          cluster:
+            singleNode: true
+            instances: 1
+          backups:
+            enabled: true
+            credentials: minio
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 5 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
+          recovery:
             method: object_store
             credentials: minio
     persistence:

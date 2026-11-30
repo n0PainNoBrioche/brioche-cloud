@@ -9,7 +9,7 @@ spec:
     chart:
         spec:
             chart: romm
-            version: 21.2.4
+            version: 22.0.0
             sourceRef:
                 kind: HelmRepository
                 name: truecharts
@@ -32,6 +32,14 @@ spec:
           enabled: false
       global:
         stopAll: false
+      secret:
+        env-secrets:
+          data:
+            IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET}
+      dependencies:
+        postgresql:
+          operator:
+            pgVersion: 16
       workload:
         main:
           podSpec:
@@ -39,7 +47,6 @@ spec:
               main:
                 env:
                   IGDB_CLIENT_ID: ${IGDB_CLIENT_ID}
-                  IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET}
                   OIDC_ENABLED: "true"
                   OIDC_PROVIDER: "authentik"
                   OIDC_CLIENT_ID: ${OIDC_ROMM_CLIENT_ID}

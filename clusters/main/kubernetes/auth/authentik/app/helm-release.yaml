@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: authentik
-      version: 42.1.4
+      version: 43.0.8
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -80,21 +80,23 @@ spec:
                 internalHost: "authentik-http.authentik.svc.cluster.local:10230"
                 externalHost: "portal.${DOMAIN_0}"
                 responseHeaders: []
-    cnpg:
-      main:
-        cluster:
-          singleNode: true
-          instances: 1
-        backups:
-          enabled: true
-          credentials: minio
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 5 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
+    dependencies:
+      postgresql:
+        operator:
+          pgVersion: 16
+          cluster:
+            singleNode: true
+            instances: 1
+          backups:
+            enabled: true
+            credentials: minio
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 5 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
+          recovery:
             method: object_store
             credentials: minio
         

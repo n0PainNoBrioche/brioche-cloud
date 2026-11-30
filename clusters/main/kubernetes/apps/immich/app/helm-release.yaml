@@ -9,7 +9,7 @@ spec:
         spec:
             # renovate: registryUrl=https://charts.truechartsoci.org
             chart: immich
-            version: 35.7.6
+            version: 36.0.0
             sourceRef:
                 kind: HelmRepository
                 name: truecharts
@@ -58,22 +58,25 @@ spec:
               paths:
                 - path: /
                   pathType: Prefix
-      cnpg:
-        main:
-          cluster:
-            singleNode: true
-            instances: 1
-          backups:
-            credentials: minio
-            scheduledBackups:
-              - name: daily-backup
-                schedule: "0 5 0 * * *"
-                backupOwnerReference: self
-                immediate: true
-                suspend: false
-          recovery:
-            method: object_store
-            credentials: minio
+      dependencies:
+        postgresql:
+          operator:
+            pgVersion: 16
+            cluster:
+              singleNode: true
+              instances: 1
+            backups:
+              enabled: true
+              credentials: minio
+              scheduledBackups:
+                - name: daily-backup
+                  schedule: "0 5 0 * * *"
+                  backupOwnerReference: self
+                  immediate: true
+                  suspend: false
+            recovery:
+              method: object_store
+              credentials: minio
       persistence:
         library:
           type: nfs

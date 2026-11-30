@@ -9,7 +9,7 @@ spec:
         spec:
             # renovate: registryUrl=https://charts.truechartsoci.org
             chart: nextcloud
-            version: 49.2.8
+            version: 50.0.2
             sourceRef:
                 kind: HelmRepository
                 name: truecharts
@@ -51,23 +51,25 @@ spec:
               paths:
                 - path: /
                   pathType: Prefix
-      cnpg:
-        main:
-          cluster:
-            singleNode: true
-            instances: 1
-          backups:
-            enabled: true
-            credentials: minio
-            scheduledBackups:
-              - name: daily-backup
-                schedule: "0 5 0 * * *"
-                backupOwnerReference: self
-                immediate: true
-                suspend: false
-          # recovery:
-          #   method: object_store
-          #   credentials: minio
+      dependencies:
+        postgresql:
+          operator:
+            pgVersion: 16
+            cluster:
+              singleNode: true
+              instances: 1
+            backups:
+              enabled: true
+              credentials: minio
+              scheduledBackups:
+                - name: daily-backup
+                  schedule: "0 5 0 * * *"
+                  backupOwnerReference: self
+                  immediate: true
+                  suspend: false
+            # recovery:
+            #   method: object_store
+            #   credentials: minio
       persistence:
         config:
           volsync:
