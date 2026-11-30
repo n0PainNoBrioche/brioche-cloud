@@ -25,6 +25,9 @@ spec:
         remediation:
             retries: 3
     values:
+      gluetunImage:
+        repository: ghcr.io/qdm12/gluetun
+        tag: v3.41.3
       portal:
         open:
           enabled: false
@@ -108,5 +111,3 @@ spec:
               FIREWALL_INPUT_PORTS: 10095,8888
               FIREWALL: "on"
               FIREWALL_OUTBOUND_SUBNETS: "192.168.1.0/24"
-              PPROF_BLOCK_PROFILE_RATE: "0"
-              PPROF_MUTEX_PROFILE_RATE: "0"
