@@ -36,21 +36,23 @@ spec:
           accessKey: "${S3_ACCESS_KEY}"
           secretKey: "${S3_SECRET_KEY}"
           encrKey: "${S3_ENCRYPTION_KEY}"
-      ingress:
+      route:
         main:
           enabled: true
-          ingressClassName: external
+          gateway: envoy-external
+          gatewayNamespace: envoy-gateway
+          hostnames:
+            - cloud.${DOMAIN_0}
           integrations:
-            traefik:
-              enabled: false
             certManager:
               enabled: true
               certificateIssuer: domain-0-le-prod
-          hosts:
-            - host: cloud.${DOMAIN_0}
-              paths:
-                - path: /
-                  pathType: Prefix
+            envoy:
+              enabled: true
+              redirectRegex:
+                - regex: ^/\.well-known/(card|cal)dav$
+                  replacement: /remote.php/dav/
+                  permanent: true
       dependencies:
         postgresql:
           operator:

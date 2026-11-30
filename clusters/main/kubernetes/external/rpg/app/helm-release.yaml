@@ -38,16 +38,14 @@ spec:
               port: 8080
               protocol: http
           type: ExternalIP
-      ingress:
+      route:
         main:
           enabled: true
-          ingressClassName: external
-          hosts:
-          - host: rpg.${DOMAIN_0}
-            paths:
-            - path: /
-              pathType: Prefix
+          gateway: envoy-external
+          gatewayNamespace: envoy-gateway
+          hostnames:
+            - rpg.${DOMAIN_0}
           integrations:
             certManager:
-              certificateIssuer: domain-0-le-prod
               enabled: true
+              certificateIssuer: domain-0-le-prod

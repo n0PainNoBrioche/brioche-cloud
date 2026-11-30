@@ -1,0 +1,16 @@
+---
+# Proxmox serves HTTPS with a self-signed certificate; Envoy Backend speaks HTTPS with insecureSkipVerify.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: proxmox
+  namespace: external-service
+spec:
+  endpoints:
+    - ip:
+        address: ${PROXMOX_IP}
+        port: 8006
+  tls:
+    insecureSkipVerify: true
+    alpnProtocols:
+      - http/1.1

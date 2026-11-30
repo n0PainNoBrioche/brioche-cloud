@@ -1,0 +1,63 @@
+---
+# Do not compress 206 Partial Content responses (preserves Content-Length and ETag for resumed downloads).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyPatchPolicy
+metadata:
+  name: envoy-external-uncompressible-206
+  namespace: envoy-gateway
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: envoy-external
+  type: JSONPatch
+  jsonPatches:
+    - type: type.googleapis.com/envoy.config.listener.v3.Listener
+      name: tcp-443
+      operation:
+        op: add
+        jsonPath: "$.filter_chains[*].filters[?(@.name=='envoy.filters.network.http_connection_manager')].typed_config.http_filters[?(@.name =~ /^envoy\\.filters\\.http\\.compressor\\./)]"
+        path: /typed_config/response_direction_config
+        value:
+          uncompressible_response_codes:
+            - 206
+    - type: type.googleapis.com/envoy.config.listener.v3.Listener
+      name: udp-443
+      operation:
+        op: add
+        jsonPath: "$.filter_chains[*].filters[?(@.name=='envoy.filters.network.http_connection_manager')].typed_config.http_filters[?(@.name =~ /^envoy\\.filters\\.http\\.compressor\\./)]"
+        path: /typed_config/response_direction_config
+        value:
+          uncompressible_response_codes:
+            - 206
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyPatchPolicy
+metadata:
+  name: envoy-internal-uncompressible-206
+  namespace: envoy-gateway
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: envoy-internal
+  type: JSONPatch
+  jsonPatches:
+    - type: type.googleapis.com/envoy.config.listener.v3.Listener
+      name: tcp-443
+      operation:
+        op: add
+        jsonPath: "$.filter_chains[*].filters[?(@.name=='envoy.filters.network.http_connection_manager')].typed_config.http_filters[?(@.name =~ /^envoy\\.filters\\.http\\.compressor\\./)]"
+        path: /typed_config/response_direction_config
+        value:
+          uncompressible_response_codes:
+            - 206
+    - type: type.googleapis.com/envoy.config.listener.v3.Listener
+      name: udp-443
+      operation:
+        op: add
+        jsonPath: "$.filter_chains[*].filters[?(@.name=='envoy.filters.network.http_connection_manager')].typed_config.http_filters[?(@.name =~ /^envoy\\.filters\\.http\\.compressor\\./)]"
+        path: /typed_config/response_direction_config
+        value:
+          uncompressible_response_codes:
+            - 206

@@ -39,28 +39,25 @@ spec:
               targetPort: 8006
               protocol: https
           type: ExternalIP
-      ingress:
+      route:
         main:
           enabled: true
-          ingressClassName: internal
-          annotations:
-            nginx.ingress.kubernetes.io/proxy-ssl-verify: "off"
-            nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
-          hosts:
-          - host: proxmox.${DOMAIN_0}
-            paths:
-            - path: /
-              pathType: Prefix
+          gateway: envoy-internal
+          gatewayNamespace: envoy-gateway
+          hostnames:
+            - proxmox.${DOMAIN_0}
           integrations:
             certManager:
-              certificateIssuer: domain-0-le-prod
               enabled: true
-            traefik:
-              enabled: false
-            nginx:
+              certificateIssuer: domain-0-le-prod
+            envoy:
               enabled: true
               auth:
-                type: "authentik"
-                internalHost: "authentik-http.authentik.svc.cluster.local:10230"
-                externalHost: "portal.${DOMAIN_0}"
-                responseHeaders: []
+                type: authentik
+                internalHost: authentik-http.authentik.svc.cluster.local:10230
+          rules:
+            - backendRefs:
+                - group: gateway.envoyproxy.io
+                  kind: Backend
+                  name: proxmox
+                  port: 8006

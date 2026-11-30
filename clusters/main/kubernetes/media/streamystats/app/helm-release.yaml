@@ -33,25 +33,19 @@ spec:
           cluster:
             singleNode: true
             instances: 1
-    ingress:
+    route:
       main:
         enabled: true
-        ingressClassName: external
+        gateway: envoy-external
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - stats.${DOMAIN_0}
         integrations:
-          traefik:
-            enabled: false
           certManager:
             enabled: true
             certificateIssuer: domain-0-le-prod
-          nginx:
+          envoy:
             enabled: true
             auth:
-              type: "authentik"
-              internalHost: "authentik-http.authentik.svc.cluster.local:10230"
-              externalHost: "portal.${DOMAIN_0}"
-              responseHeaders: []
-        hosts:
-          - host: stats.${DOMAIN_0}
-            paths:
-              - path: /
-                pathType: Prefix
+              type: authentik
+              internalHost: authentik-http.authentik.svc.cluster.local:10230

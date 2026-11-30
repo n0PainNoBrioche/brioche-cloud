@@ -1,0 +1,44 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: ListenerSet
+metadata:
+  name: headlamp
+  namespace: kube-system
+  annotations:
+    cert-manager.io/cluster-issuer: domain-0-le-prod
+    cert-manager.io/private-key-rotation-policy: Always
+spec:
+  parentRef:
+    name: envoy-internal
+    namespace: envoy-gateway
+  listeners:
+    - name: https
+      hostname: kube.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: Same
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: headlamp-tls
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: headlamp
+  namespace: kube-system
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: headlamp
+      sectionName: https
+  hostnames:
+    - kube.${DOMAIN_0}
+  rules:
+    - backendRefs:
+        - name: headlamp
+          port: 80

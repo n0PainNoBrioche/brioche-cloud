@@ -35,52 +35,40 @@ spec:
           accessKey: "${S3_ACCESS_KEY}"
           secretKey: "${S3_SECRET_KEY}"
           encrKey: "${S3_ENCRYPTION_KEY}"
-      ingress:
+      route:
         main:
           enabled: true
-          ingressClassName: external
+          gateway: envoy-external
+          gatewayNamespace: envoy-gateway
+          hostnames:
+            - home.${DOMAIN_0}
           integrations:
-            traefik:
-              enabled: false
             certManager:
               enabled: true
               certificateIssuer: domain-0-le-prod
-            nginx:
+            envoy:
               enabled: true
               auth:
-                type: "authentik"
-                internalHost: "authentik-http.authentik.svc.cluster.local:10230"
-                externalHost: "portal.${DOMAIN_0}"
-                responseHeaders: []
-          hosts:
-            - host: home.${DOMAIN_0}
-              paths:
-                - path: /
-                  pathType: Prefix
+                type: authentik
+                internalHost: authentik-http.authentik.svc.cluster.local:10230
       addons:
         codeserver:
           enabled: true
-          ingress:
+          route:
             enabled: true
-            ingressClassName: internal
-            hosts:
-            - host: code-home.${DOMAIN_0}
-              paths:
-              - path: /
-                pathType: Prefix
+            gateway: envoy-internal
+            gatewayNamespace: envoy-gateway
+            hostnames:
+              - code-home.${DOMAIN_0}
             integrations:
               certManager:
-                certificateIssuer: domain-0-le-prod
                 enabled: true
-              traefik:
-                enabled: false
-              nginx:
+                certificateIssuer: domain-0-le-prod
+              envoy:
                 enabled: true
                 auth:
-                  type: "authentik"
-                  internalHost: "authentik-http.authentik.svc.cluster.local:10230"
-                  externalHost: "portal.${DOMAIN_0}"
-                  responseHeaders: []
+                  type: authentik
+                  internalHost: authentik-http.authentik.svc.cluster.local:10230
       persistence:
         config:
           volsync:

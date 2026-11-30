@@ -38,25 +38,19 @@ spec:
               port: 3477
               protocol: http
           type: ExternalIP
-      ingress:
+      route:
         main:
           enabled: true
-          ingressClassName: external
-          hosts:
-          - host: archi.${DOMAIN_0}
-            paths:
-            - path: /
-              pathType: Prefix
+          gateway: envoy-external
+          gatewayNamespace: envoy-gateway
+          hostnames:
+            - archi.${DOMAIN_0}
           integrations:
             certManager:
-              certificateIssuer: domain-0-le-prod
               enabled: true
-            traefik:
-              enabled: false
-            nginx:
+              certificateIssuer: domain-0-le-prod
+            envoy:
               enabled: true
               auth:
-                type: "authentik"
-                internalHost: "authentik-http.authentik.svc.cluster.local:10230"
-                externalHost: "portal.${DOMAIN_0}"
-                responseHeaders: []
+                type: authentik
+                internalHost: authentik-http.authentik.svc.cluster.local:10230

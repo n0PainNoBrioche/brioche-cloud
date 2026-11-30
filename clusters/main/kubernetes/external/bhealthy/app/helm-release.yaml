@@ -38,16 +38,14 @@ spec:
               port: 3001
               protocol: http
           type: ExternalIP
-      ingress:
+      route:
         main:
           enabled: true
-          ingressClassName: external
-          hosts:
-          - host: ${DOMAIN_1}
-            paths:
-            - path: /
-              pathType: Prefix
+          gateway: envoy-external
+          gatewayNamespace: envoy-gateway
+          hostnames:
+            - ${DOMAIN_1}
           integrations:
             certManager:
-              certificateIssuer: domain-1-le-prod
               enabled: true
+              certificateIssuer: domain-1-le-prod

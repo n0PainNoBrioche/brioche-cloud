@@ -71,10 +71,4 @@ spec:
       port: 80
 
     ingress:
-      enabled: true
-      ingressClassName: internal
-      hosts:
-        - host: kube.${DOMAIN_0}
-          paths:
-            - path: /
-              type: Prefix
+      enabled: false
