@@ -72,7 +72,7 @@ spec:
             type: restic
             credentials: minio
             dest:
-              enabled: true
+              enabled: false
             src:
               enabled: true
               trigger:
