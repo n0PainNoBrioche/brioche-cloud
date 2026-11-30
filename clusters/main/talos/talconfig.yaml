@@ -68,9 +68,9 @@ controlPlane:
           enable_unprivileged_ports = true
           enable_unprivileged_icmp = true
         [plugins."io.containerd.grpc.v1.cri".containerd]
-          discard_unpacked_layers = false
+          discard_unpacked_layers = true
         [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
-          discard_unpacked_layers = false
+          discard_unpacked_layers = true
       permissions: 0
       path: /etc/cri/conf.d/20-customization.part
       op: create
@@ -105,9 +105,9 @@ worker:
           enable_unprivileged_ports = true
           enable_unprivileged_icmp = true
         [plugins."io.containerd.grpc.v1.cri".containerd]
-          discard_unpacked_layers = false
+          discard_unpacked_layers = true
         [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
-          discard_unpacked_layers = false
+          discard_unpacked_layers = true
       permissions: 0
       path: /etc/cri/conf.d/20-customization.part
       op: create

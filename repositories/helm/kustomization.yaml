@@ -10,7 +10,6 @@ resources:
   - kustomization.yaml
   - nvidia.yaml
   - nvdp.yaml
-  - spegel.yaml
   - truecharts.yaml
   - home-ops-mirror.yaml
   - csi-driver-nfs.yaml

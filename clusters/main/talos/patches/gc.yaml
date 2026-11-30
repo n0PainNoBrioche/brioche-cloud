@@ -1,5 +1,0 @@
-machine:
-  kubelet:
-    extraArgs:
-      "image-gc-low-threshold": "35"
-      "image-gc-high-threshold": "55"

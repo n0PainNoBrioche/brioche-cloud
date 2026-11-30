@@ -1,5 +1,7 @@
 machine:
   kubelet:
     extraConfig:
-      imageGCHighThresholdPercent: 65
-      imageGCLowThresholdPercent: 50
+      imageGCHighThresholdPercent: 75
+      imageGCLowThresholdPercent: 65
+      imageMinimumGCAge: 30m
+      imageMaximumGCAge: 168h
