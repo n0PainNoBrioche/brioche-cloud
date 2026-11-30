@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - blocky/ks.yaml
   - clusterissuer/ks.yaml
+  - envoy-gateway/ks.yaml
   - metallb-config/ks.yaml
   - system-upgrade-controller-plans/ks.yaml
   - nginx
