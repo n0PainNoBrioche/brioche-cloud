@@ -9,7 +9,7 @@ spec:
         spec:
             # renovate: registryUrl=https://charts.truechartsoci.org
             chart: jellyfin
-            version: 25.3.6
+            version: 26.0.2
             sourceRef:
                 kind: HelmRepository
                 name: truecharts
@@ -66,17 +66,17 @@ spec:
               enabled: true
               trigger:
                 schedule: 30 0 * * *
-          data:
-            volsync:
-            - name: data
-              type: restic
-              credentials: minio
-              dest:
-                enabled: true
-              src:
-                enabled: true
-                trigger:
-                  schedule: 30 0 * * *
+        data:
+          volsync:
+          - name: data
+            type: restic
+            credentials: minio
+            dest:
+              enabled: true
+            src:
+              enabled: true
+              trigger:
+                schedule: 30 0 * * *
         media:
           enabled: true
           existingClaim: media-nfs-pvc
