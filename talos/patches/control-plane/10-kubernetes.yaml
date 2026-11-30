@@ -64,7 +64,6 @@ configuration:
       - longhorn-system
       - kyverno
       - system-upgrade
-      - openebs
       - snapshot-controller
       - volsync
       - flux-system

@@ -24,3 +24,15 @@ spec:
   values:
     speaker:
       ignoreExcludeLB: true
+  # Single node: statuscleaner uses hostNetwork port 19443, so RollingUpdate hangs (metallb#3184).
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: metallb-frr-k8s-statuscleaner
+            patch: |
+              - op: add
+                path: /spec/strategy
+                value:
+                  type: Recreate
