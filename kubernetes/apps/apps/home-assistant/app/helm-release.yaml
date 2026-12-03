@@ -49,6 +49,10 @@ spec:
             yq -i '.recorder.db_url = strenv(HA_DB_URL) + "?client_encoding=utf8"' "$config"
             echo "Configuring HTTP trusted proxies"
             yq -i '.http.use_x_forwarded_for = true | .http.trusted_proxies = ["172.16.0.0/16", "172.17.0.0/16", "127.0.0.1"]' "$config"
+            if [ -f /config/.storage/http ] && ! grep -q "172.16.0.0/16" /config/.storage/http; then
+              echo "Resetting .storage/http so Home Assistant re-imports http config from configuration.yaml"
+              rm -f /config/.storage/http
+            fi
             echo "Done"
 
             echo "Creating include files..."
