@@ -28,10 +28,36 @@ spec:
   uninstall:
     keepHistory: false
   values:
-    homeassistant:
-      trusted_proxies:
-        - 172.16.0.0/16
-        - 172.17.0.0/16
+    configmap:
+      init:
+        data:
+          init.sh: |-
+            #!/bin/sh
+            config="/config/configuration.yaml"
+            default="/config/init"
+            if [ ! -f "$config" ]; then
+              echo "File [$config] does NOT exist. Creating..."
+              cp "$default/configuration.yaml.default" "$config"
+            fi
+            if ! grep -q "recorder:" "$config"; then
+              echo "Section [recorder] does NOT exist in [$config]. Appending..."
+              echo "" >> "$config"
+              cat "$default/recorder.default" >> "$config"
+            fi
+
+            echo "Updating database URL"
+            yq -i '.recorder.db_url = strenv(HA_DB_URL) + "?client_encoding=utf8"' "$config"
+            echo "Configuring HTTP trusted proxies"
+            yq -i '.http.use_x_forwarded_for = true | .http.trusted_proxies = ["172.16.0.0/16", "172.17.0.0/16", "127.0.0.1"]' "$config"
+            echo "Done"
+
+            echo "Creating include files..."
+            for include_file in groups.yaml automations.yaml scripts.yaml scenes.yaml; do
+              if [ ! -f "/config/$include_file" ]; then
+                echo "File [$include_file] missing. Creating"
+                touch "/config/$include_file"
+              fi
+            done
     credentials:
       minio:
         type: s3
