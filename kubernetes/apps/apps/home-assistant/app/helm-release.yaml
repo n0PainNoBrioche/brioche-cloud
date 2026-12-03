@@ -9,7 +9,7 @@ spec:
     spec:
       # renovate: registryUrl=https://charts.truechartsoci.org
       chart: home-assistant
-      version: 32.2.8
+      version: 33.0.1
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -40,37 +40,32 @@ spec:
         accessKey: "${S3_ACCESS_KEY}"
         secretKey: "${S3_SECRET_KEY}"
         encrKey: "${S3_ENCRYPTION_KEY}"
-    ingress:
+    route:
       main:
         enabled: true
-        ingressClassName: internal
+        gateway: envoy-internal
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - ha.${DOMAIN_0}
         integrations:
-          traefik:
-            enabled: false
           certManager:
             enabled: true
             certificateIssuer: domain-0-le-prod
-        hosts:
-          - host: ha.${DOMAIN_0}
-            paths:
-              - path: /
-                pathType: Prefix
-    cnpg:
-      main:
-        cluster:
-          singleNode: true
-          instances: 1
-        backups:
-          credentials: minio
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 5 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: minio
+    dependencies:
+      postgresql:
+        operator:
+          cluster:
+            singleNode: true
+            instances: 1
+          backups:
+            enabled: false
+            credentials: minio
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 5 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
     persistence:
       config:
         volsync:
@@ -78,8 +73,8 @@ spec:
           type: restic
           credentials: minio
           dest:
-            enabled: true
+            enabled: false
           src:
-            enabled: true
+            enabled: false
             trigger:
               schedule: 10 1 * * *
