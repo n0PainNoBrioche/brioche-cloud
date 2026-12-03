@@ -38,12 +38,14 @@ spec:
           fieldRef:
             fieldPath: status.hostIP
     args:
+      - --endpoints=$(NODE_IP)
       - --nodes=$(NODE_IP)
       - health
       - --server=false
   upgrade:
     <<: *prepare
     args:
+      - --endpoints=$(NODE_IP)
       - --nodes=$(NODE_IP)
       - upgrade-k8s
       - --to=$(SYSTEM_UPGRADE_PLAN_LATEST_VERSION)

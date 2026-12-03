@@ -39,12 +39,14 @@ spec:
           fieldRef:
             fieldPath: metadata.annotations['extensions.talos.dev/schematic']
     args:
+      - --endpoints=$(NODE_IP)
       - --nodes=$(NODE_IP)
       - health
       - --server=false
   upgrade:
     <<: *prepare
     args:
+      - --endpoints=$(NODE_IP)
       - --nodes=$(NODE_IP)
       - upgrade
       - --image=factory.talos.dev/metal-installer/$(SCHEMATIC):$(SYSTEM_UPGRADE_PLAN_LATEST_VERSION)
