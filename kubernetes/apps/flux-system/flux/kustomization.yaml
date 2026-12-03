@@ -4,7 +4,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./deploykey.secret.yaml
-  - ./clustersettings.secret.yaml
   - ./cluster-secrets-ks.yaml
   - ./flux.yaml
   - ./upgradesettings.yaml

@@ -18,12 +18,8 @@ spec:
       name: sops-age
   postBuild:
     substituteFrom:
-      - kind: ConfigMap
-        name: cluster-config
-        optional: true
       - kind: Secret
         name: cluster-secrets
-        optional: true
   patches:
     - patch: |-
         apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -37,12 +33,8 @@ spec:
               name: sops-age
           postBuild:
             substituteFrom:
-              - kind: ConfigMap
-                name: cluster-config
-                optional: true
               - kind: Secret
                 name: cluster-secrets
-                optional: true
       target:
         group: kustomize.toolkit.fluxcd.io
         kind: Kustomization

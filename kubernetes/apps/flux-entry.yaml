@@ -18,12 +18,8 @@ spec:
       name: sops-age
   postBuild:
     substituteFrom:
-      - kind: ConfigMap
-        name: cluster-config
-        optional: true
       - kind: Secret
         name: cluster-secrets
-        optional: true
       - kind: ConfigMap
         name: upgrade-settings
         optional: true
@@ -40,12 +36,8 @@ spec:
               name: sops-age
           postBuild:
             substituteFrom:
-              - kind: ConfigMap
-                name: cluster-config
-                optional: true
               - kind: Secret
                 name: cluster-secrets
-                optional: true
               - kind: ConfigMap
                 name: upgrade-settings
                 optional: true

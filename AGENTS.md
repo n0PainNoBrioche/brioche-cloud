@@ -25,7 +25,7 @@ Make infrastructure and application changes through this repository. Avoid direc
 
 - Never expose, print, commit, or copy credentials, tokens, passwords, keys, kubeconfigs, or decrypted SOPS data.
 - Treat values injected through Flux substitution (`postBuild.substituteFrom` in `kubernetes/apps/flux-entry.yaml` and `kubernetes/repositories/flux-entry.yaml`) as sensitive.
-- Do not decrypt or edit encrypted secrets (see `.sops.yaml`: `*.secret.yaml`, `*.sops.yaml`, `cluster-secrets.sops.yaml`, `talos/secrets.sops.yaml`, `clusterenv.yaml`) unless explicitly requested.
+- Do not decrypt or edit encrypted secrets (see `.sops.yaml`: `*.secret.yaml`, `*.sops.yaml`, `cluster-secrets.sops.yaml`, `talos/secrets.sops.yaml`) unless explicitly requested.
 - Do not apply, delete, reconcile, or otherwise mutate live cluster resources unless explicitly requested.
 
 ## Validation

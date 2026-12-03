@@ -5,7 +5,7 @@ kind: Kustomization
 resources:
   - github.com/fluxcd/flux2/manifests/install?ref=v2.3.0
   - ./deploykey.secret.yaml
-  - ./clustersettings.secret.yaml
+  - ../../../config/cluster-secrets.sops.yaml
 patches:
   # Remove the built-in network policies
   - target:

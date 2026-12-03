@@ -8,11 +8,3 @@ creation_rules:
     age: age1c2ztujhqrtkrgf637uzjlzjjjjd5zgfa6ut4c0zy938ae856zsfsa9ngj9
   - path_regex: ^talos/secrets\.sops\.ya?ml$
     age: age1c2ztujhqrtkrgf637uzjlzjjjjd5zgfa6ut4c0zy938ae856zsfsa9ngj9
-# Compatibility with previous version of clustertool:
-  - path_regex: ^clusters.*kubernetes.*values.ya?ml$
-    encrypted_regex: "((?i)(displayname|email|pass|ca|id|bootstraptoken|secretboxencryptionsecret|secrets|password|cert|secret($|[^N])|key|token|^data$|^stringData))"
-    age: age1c2ztujhqrtkrgf637uzjlzjjjjd5zgfa6ut4c0zy938ae856zsfsa9ngj9
-  - path_regex: (^|/)clusterenv\.yaml$
-    age: age1c2ztujhqrtkrgf637uzjlzjjjjd5zgfa6ut4c0zy938ae856zsfsa9ngj9
-  - path_regex: (^|/)talsecret\.ya?ml$
-    age: age1c2ztujhqrtkrgf637uzjlzjjjjd5zgfa6ut4c0zy938ae856zsfsa9ngj9
