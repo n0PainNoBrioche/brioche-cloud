@@ -13,9 +13,7 @@ resources:
   - truecharts.yaml
   - home-ops-mirror.yaml
   - csi-driver-nfs.yaml
-  - vmware-tanzu.yaml
   - cilium.yaml
   - node-feature-discovery.yaml
   - headlamp.yaml
   - metallb.yaml
-  - penpot.yaml
