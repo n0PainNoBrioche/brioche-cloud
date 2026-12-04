@@ -15,7 +15,7 @@ params:
   net.ipv4.tcp_rmem: "4096 87380 33554432"
   net.ipv4.tcp_wmem: "4096 65536 33554432"
   net.ipv4.tcp_window_scaling: "1"
-  # PostgreSQL: 1024 * 2 MiB = 2 GiB of RAM reserved by the kernel.
-  vm.nr_hugepages: "1024"
+  # Explicitly keep hugepages at 0: 1024 reserved 2 GiB of unused RAM on this 24 GiB node.
+  vm.nr_hugepages: "0"
   # NVIDIA (former nvidia.yaml)
   net.core.bpf_jit_harden: "1"
