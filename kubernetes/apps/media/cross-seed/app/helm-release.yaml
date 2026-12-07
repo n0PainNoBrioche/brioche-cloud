@@ -36,6 +36,155 @@ spec:
             protocol: http
             port: 2468
             targetPort: 2468
+    configmap:
+      scripts:
+        enabled: true
+        data:
+          entrypoint.mjs: |
+            import fs from "node:fs";
+            import path from "node:path";
+            import { spawn } from "node:child_process";
+
+            const CONFIG_PATH = "/config/config.js";
+            const SECRETS_PATH = "/config/secrets.json";
+            const LINK_DIR = "/Media/downloads/cross-seed";
+            const OUTPUT_DIR = "/config/output";
+            const PROWLARR_URL = (process.env.PROWLARR_URL || "http://prowlarr.media.svc.cluster.local:9696").replace(/\/+$/, "");
+            const SYNC_INTERVAL_MS = Math.max(60, Number(process.env.SYNC_INTERVAL_SECONDS || 300)) * 1000;
+
+            function loadSecrets() {
+              let fileSecrets = {};
+              try {
+                if (fs.existsSync(SECRETS_PATH)) {
+                  fileSecrets = JSON.parse(fs.readFileSync(SECRETS_PATH, "utf8"));
+                }
+              } catch (err) {
+                console.error("Failed to read " + SECRETS_PATH + ":", err.message);
+              }
+              return {
+                prowlarrApiKey: (process.env.PROWLARR_API_KEY || fileSecrets.PROWLARR_API_KEY || "").trim(),
+                qbittorrentUrl: (process.env.QBITTORRENT_URL || fileSecrets.QBITTORRENT_URL || "http://qbittorrent.media.svc.cluster.local:10095").trim(),
+              };
+            }
+
+            async function fetchProwlarrIndexers(apiKey) {
+              const res = await fetch(PROWLARR_URL + "/api/v1/indexer", {
+                headers: { "X-Api-Key": apiKey },
+              });
+              if (!res.ok) {
+                throw new Error("Prowlarr API returned HTTP " + res.status);
+              }
+              const indexers = await res.json();
+              return indexers
+                .filter((idx) => idx.enable === true && idx.protocol === "torrent")
+                .sort((a, b) => a.id - b.id);
+            }
+
+            function buildConfigContent(indexers, apiKey, qbitUrl) {
+              const torznab = indexers.map(
+                (idx) => PROWLARR_URL + "/" + idx.id + "/api?apikey=" + apiKey
+              );
+              const configObj = {
+                port: 2468,
+                host: "0.0.0.0",
+                action: "inject",
+                torrentClients: ["qbittorrent:" + qbitUrl],
+                torznab,
+                useClientTorrents: true,
+                linkDirs: [LINK_DIR],
+                linkCategory: "cross-seed",
+                linkType: "hardlink",
+                matchMode: "partial",
+                outputDir: OUTPUT_DIR,
+                rssCadence: "30 minutes",
+                searchCadence: "1 day",
+                excludeRecentSearch: "3 days",
+                excludeOlder: "2 weeks",
+                delay: 30,
+              };
+              return "module.exports = " + JSON.stringify(configObj, null, 2) + ";\n";
+            }
+
+            let child = null;
+            let currentSignature = "";
+            let shuttingDown = false;
+
+            function startDaemon() {
+              if (child) return;
+              console.log("Starting cross-seed daemon...");
+              child = spawn("cross-seed", ["daemon"], { stdio: "inherit" });
+              child.on("exit", (code, signal) => {
+                child = null;
+                if (!shuttingDown) {
+                  console.log("cross-seed exited (code=" + code + ", signal=" + signal + "), will restart on next sync.");
+                }
+              });
+            }
+
+            async function restartDaemon() {
+              if (child) {
+                await new Promise((resolve) => {
+                  const timer = setTimeout(() => {
+                    if (child) child.kill("SIGKILL");
+                    resolve();
+                  }, 10000);
+                  child.once("exit", () => {
+                    clearTimeout(timer);
+                    resolve();
+                  });
+                  child.kill("SIGTERM");
+                });
+              }
+              startDaemon();
+            }
+
+            async function syncAndEnsureRunning() {
+              fs.mkdirSync(LINK_DIR, { recursive: true });
+              fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+              fs.mkdirSync(path.dirname(CONFIG_PATH), { recursive: true });
+
+              const { prowlarrApiKey, qbittorrentUrl } = loadSecrets();
+              if (!prowlarrApiKey) {
+                console.error("PROWLARR_API_KEY is not set (set it in cluster-secrets or /config/secrets.json). Waiting...");
+                return;
+              }
+
+              try {
+                const indexers = await fetchProwlarrIndexers(prowlarrApiKey);
+                const sig = indexers.map((i) => i.id + ":" + i.name).join(",") + "|" + qbittorrentUrl;
+                if (sig !== currentSignature || !fs.existsSync(CONFIG_PATH)) {
+                  const content = buildConfigContent(indexers, prowlarrApiKey, qbittorrentUrl);
+                  fs.writeFileSync(CONFIG_PATH, content, "utf8");
+                  currentSignature = sig;
+                  console.log(
+                    "Updated " + CONFIG_PATH + " with " + indexers.length + " Prowlarr torrent indexer(s): " +
+                    indexers.map((i) => i.name).join(", ")
+                  );
+                  await restartDaemon();
+                } else if (!child) {
+                  startDaemon();
+                }
+              } catch (err) {
+                console.error("Failed to sync Prowlarr indexers:", err.message);
+                if (!child && fs.existsSync(CONFIG_PATH)) {
+                  startDaemon();
+                }
+              }
+            }
+
+            process.on("SIGTERM", async () => {
+              shuttingDown = true;
+              if (child) child.kill("SIGTERM");
+              process.exit(0);
+            });
+            process.on("SIGINT", async () => {
+              shuttingDown = true;
+              if (child) child.kill("SIGINT");
+              process.exit(0);
+            });
+
+            await syncAndEnsureRunning();
+            setInterval(syncAndEnsureRunning, SYNC_INTERVAL_MS);
     persistence:
       config:
         enabled: true
@@ -45,13 +194,26 @@ spec:
         enabled: true
         existingClaim: media-nfs-pvc
         mountPath: /Media
+      scripts:
+        enabled: true
+        type: configmap
+        objectName: scripts
+        mountPath: /scripts
+        readOnly: true
     workload:
       main:
         podSpec:
           containers:
             main:
+              command:
+                - node
               args:
-                - daemon
+                - /scripts/entrypoint.mjs
+              env:
+                PROWLARR_URL: "http://prowlarr.media.svc.cluster.local:9696"
+                PROWLARR_API_KEY: "${PROWLARR_API_KEY}"
+                QBITTORRENT_URL: "${QBITTORRENT_URL}"
+                SYNC_INTERVAL_SECONDS: "300"
               probes:
                 liveness:
                   type: tcp
