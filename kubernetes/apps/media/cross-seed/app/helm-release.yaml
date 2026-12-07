@@ -211,8 +211,8 @@ spec:
                 - /scripts/entrypoint.mjs
               env:
                 PROWLARR_URL: "http://prowlarr.media.svc.cluster.local:9696"
-                PROWLARR_API_KEY: "${PROWLARR_API_KEY}"
-                QBITTORRENT_URL: "${QBITTORRENT_URL}"
+                PROWLARR_API_KEY: "${PROWLARR_API_KEY:-}"
+                QBITTORRENT_URL: "${QBITTORRENT_URL:-http://qbittorrent.media.svc.cluster.local:10095}"
                 SYNC_INTERVAL_SECONDS: "300"
               probes:
                 liveness:
