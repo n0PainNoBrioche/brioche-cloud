@@ -11,3 +11,4 @@ resources:
   - jellyfin/ks.yaml
   - jellyseerr/ks.yaml
   - streamystats/ks.yaml
+  - cross-seed/ks.yaml
