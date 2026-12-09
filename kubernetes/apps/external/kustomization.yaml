@@ -8,3 +8,4 @@ resources:
   - mamie/ks.yaml
   - rpg/ks.yaml
   - archi/ks.yaml
+  - sterna/ks.yaml
