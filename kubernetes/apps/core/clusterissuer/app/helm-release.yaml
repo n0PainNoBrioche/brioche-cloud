@@ -65,9 +65,3 @@ spec:
           hosts:
             - ${DOMAIN_1}
             - '*.${DOMAIN_1}'
-        - name: domain-2-wildcard
-          enabled: true
-          certificateIssuer: domain-2-le-prod
-          hosts:
-            - ${DOMAIN_2}
-            - '*.${DOMAIN_2}'
