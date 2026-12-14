@@ -49,11 +49,6 @@ spec:
           server: 'https://acme-v02.api.letsencrypt.org/directory'
           type: "cloudflare"
           cfapitoken: "${DOMAIN_1_CLOUDFLARE_TOKEN}"
-        - name: domain-2-le-prod
-          email: "${DOMAIN_2_EMAIL}"
-          server: 'https://acme-v02.api.letsencrypt.org/directory'
-          type: "cloudflare"
-          cfapitoken: "${DOMAIN_2_CLOUDFLARE_TOKEN}"
 
     clusterCertificates:
       replicationNamespaces: '.*'
