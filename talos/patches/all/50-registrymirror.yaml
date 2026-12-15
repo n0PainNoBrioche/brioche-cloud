@@ -79,3 +79,9 @@ kind: RegistryMirrorConfig
 name: registry.k8s.io
 endpoints:
   - url: https://registry.k8s.io
+---
+apiVersion: v1alpha1
+kind: RegistryMirrorConfig
+name: "192.168.1.49:3480"
+endpoints:
+  - url: http://192.168.1.49:3480
