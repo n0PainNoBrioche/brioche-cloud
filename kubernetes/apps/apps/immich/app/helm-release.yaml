@@ -9,7 +9,7 @@ spec:
         spec:
             # renovate: registryUrl=https://charts.truechartsoci.org
             chart: immich
-            version: 36.3.5
+            version: 42.0.0
             sourceRef:
                 kind: HelmRepository
                 name: truecharts
@@ -73,24 +73,24 @@ spec:
           type: nfs
           server: "${NAS_IP}"
           path: ${IMMICH_NFS_PATH}/library
-          mountPath: /usr/src/app/upload/library
+          mountPath: /data/library
         profile:
           type: nfs
           server: "${NAS_IP}"
           path: ${IMMICH_NFS_PATH}/profile
-          mountPath: /usr/src/app/upload/profile
+          mountPath: /data/profile
         thumbs:
           type: nfs
           server: "${NAS_IP}"
           path: ${IMMICH_NFS_PATH}/thumbs
-          mountPath: /usr/src/app/upload/thumbs
+          mountPath: /data/thumbs
         uploads:
           type: nfs
           server: "${NAS_IP}"
           path: ${IMMICH_NFS_PATH}/uploads
-          mountPath: /usr/src/app/upload/upload
+          mountPath: /data/upload
         video:
           type: nfs
           server: "${NAS_IP}"
           path: ${IMMICH_NFS_PATH}/encoded-video
-          mountPath: /usr/src/app/upload/encoded-video
+          mountPath: /data/encoded-video
