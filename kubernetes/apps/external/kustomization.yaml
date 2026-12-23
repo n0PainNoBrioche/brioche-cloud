@@ -9,3 +9,4 @@ resources:
   - rpg/ks.yaml
   - archi/ks.yaml
   - sterna/ks.yaml
+  - sterna-website/ks.yaml
