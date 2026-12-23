@@ -49,3 +49,8 @@ spec:
             certManager:
               enabled: true
               certificateIssuer: domain-2-le-prod
+            envoy:
+              enabled: true
+              auth:
+                type: authentik
+                internalHost: authentik-http.authentik.svc.cluster.local:10230
